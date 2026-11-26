@@ -5,7 +5,10 @@ TPU BDH benchmark. Pipeline lives in `Agent_Test/`; thesis is a **separate repo*
 at `../Wind_ML_TimeSeries`.
 
 ## 👉 Continuing on a new machine? Read the latest file in `Handoffs/` first.
-Current: [`Handoffs/2026-10-22_resultados_GPU.md`](Handoffs/2026-10-22_resultados_GPU.md)
+**Pending (GPU machine):** [`Handoffs/2026-11-26_plan_GPU_PCA_series.md`](Handoffs/2026-11-26_plan_GPU_PCA_series.md)
+— PCA over the 340 series' train-portion descriptors, fed to 6a as a static token
+(experiment 8: 8a ×3 seeds, placebo 8p, raw 8r, LBO 8b, ~4 h).
+Background: [`Handoffs/2026-10-22_resultados_GPU.md`](Handoffs/2026-10-22_resultados_GPU.md)
 — results of the GPU plan (PatchTST look-back window + statistical loss): what was
 run, the numbers, deviations from the plan and next steps. The plan itself
 (`Handoffs/2026-10-21_...`) is **completed**; the root `HANDOFF.md` (June 2026) is
