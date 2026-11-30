@@ -33,3 +33,5 @@
 [2026-11-30 14:26:42] train_patchtst_v2.py --tag 8b --exclude-ratios 1_1_4 3_1_3 --static results/pca_series_2026-11/static_pca_lbo.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
 [2026-11-30 14:26:45]   done in 0,0 min
 [2026-11-30 14:26:45] train_patchtst_v2.py --tag 8a --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
+[2026-11-30 15:00:45]   done in 34,0 min
+[2026-11-30 15:00:45] train_patchtst_v2.py --tag 8a --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 5,5 GB]

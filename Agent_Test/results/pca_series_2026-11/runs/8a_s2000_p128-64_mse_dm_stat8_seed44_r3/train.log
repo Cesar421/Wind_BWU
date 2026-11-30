@@ -18,26 +18,7 @@ Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 step
   Epoch  10 | train=0.928178 | val=0.940162 | lr=1.00e-03
   Epoch  20 | train=0.927960 | val=0.941273 | lr=1.00e-03
   Epoch  30 | train=0.926973 | val=0.938875 | lr=1.00e-03
-Traceback (most recent call last):
-  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 965, in save
-    _save(
-  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 1266, in _save
-    zip_file.write_record(name, storage, num_bytes)
-RuntimeError: [enforce fail at inline_container.cc:862] . PytorchStreamWriter failed writing file data/45: file write failed
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py", line 843, in <module>
-    main()
-  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py", line 736, in main
-    tl, _, tt, bv = train_model(model, train_loader, val_loader, ckpt,
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\train_utils.py", line 237, in train_model
-    torch.save({"state_dict": model.state_dict(),
-  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 964, in save
-    with _open_zipfile_writer(f) as opened_zipfile:
-         ^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 798, in __exit__
-    self.file_like.write_end_of_file()
-RuntimeError: [enforce fail at inline_container.cc:659] . unexpected pos 1897792 vs 1897680
+  Epoch  40 | train=0.923986 | val=0.937178 | lr=1.00e-03
+  Epoch  50 | train=0.923705 | val=0.939544 | lr=1.00e-03
+  Epoch  60 | train=0.923462 | val=0.940487 | lr=1.00e-03
+  Epoch  70 | train=0.923468 | val=0.936421 | lr=1.00e-03
