@@ -87,6 +87,12 @@ class PatchTST(nn.Module):
     align_end : bool
         Align the patches to the end of the window so the most recent samples
         are always seen (see PatchEmbedding). Default False = original model.
+    n_static, static_table : int, (n_series, n_static) tensor
+        Per-series static descriptors (experiment 8). With n_static > 0 the
+        input carries the global series_id in channel n_features; its row of
+        static_table (a buffer, so it is stored in the checkpoint) enters as one
+        extra token before the patch tokens. 0 = original model: the checkpoints
+        trained before experiment 8 load unchanged.
     """
 
     def __init__(
@@ -102,6 +108,8 @@ class PatchTST(nn.Module):
         n_layers=3,
         dropout=0.1,
         align_end=False,
+        n_static=0,
+        static_table=None,
     ):
         super().__init__()
         self.embed = PatchEmbedding(n_features, seq_len, patch_len, stride, d_model,
@@ -111,16 +119,32 @@ class PatchTST(nn.Module):
             for _ in range(n_layers)
         ])
         self.norm = nn.LayerNorm(d_model)
-        n_patches = self.embed.n_patches
-        # Flatten all patch tokens and project to the full horizon
+        self.n_features, self.n_static = n_features, n_static
+        n_tokens = self.embed.n_patches
+        if n_static:
+            table = torch.as_tensor(static_table, dtype=torch.float32)
+            if table.ndim != 2 or table.shape[1] != n_static:
+                raise ValueError(f"static_table must be (n_series, {n_static}), "
+                                 f"got {tuple(table.shape)}")
+            self.register_buffer("static_table", table)
+            self.static_proj = nn.Linear(n_static, d_model)
+            self.static_pos = nn.Parameter(torch.zeros(1, 1, d_model))
+            nn.init.trunc_normal_(self.static_pos, std=0.02)
+            n_tokens += 1
+        # Flatten all tokens and project to the full horizon
         self.head = nn.Sequential(
             nn.Flatten(start_dim=1),
             nn.Dropout(dropout),
-            nn.Linear(n_patches * d_model, horizon),
+            nn.Linear(n_tokens * d_model, horizon),
         )
 
-    def forward(self, x):                        # x: (B, L, C)
-        x = self.embed(x)                        # (B, P, D)
+    def forward(self, x):                        # x: (B, L, C) [+ series_id channel]
+        if self.n_static:
+            ids = x[:, -1, self.n_features].round().long()
+            s = self.static_proj(self.static_table[ids])[:, None] + self.static_pos
+            x = torch.cat([s, self.embed(x[..., :self.n_features])], dim=1)   # (B, 1+P, D)
+        else:
+            x = self.embed(x)                    # (B, P, D)
         for layer in self.layers:
             x = layer(x)
         x = self.norm(x)

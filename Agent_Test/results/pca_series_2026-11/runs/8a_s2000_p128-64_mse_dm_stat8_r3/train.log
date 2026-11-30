@@ -1,0 +1,53 @@
+
+======================================================================
+  PatchTST v2  8a_s2000_p128-64_mse_dm_stat8_r3
+======================================================================
+Device: cuda  (NVIDIA RTX A4000)  | GPU memory cap 85%  | CPU threads 24
+  Loaded 340 building-angle series (178 MB normalised)
+  Windows  train: 231880 (step 30)  val: 50320 (step 30)  test: 150280 (step 10)
+  mu_w=-0.0000  sigma_w=0.1627  | per-series train means removed (windward: -0.903 .. 0.818)
+Static token: 8 descriptors from results/pca_series_2026-11/static_pca_r3.csv
+  series_id channel OK on all 231880 train windows
+  series_id channel OK on all 50320 val windows
+  series_id channel OK on all 150280 test windows
+
+Scoring naive persistence on the same val/test windows -> naive_r3
+
+Parameters: 2,452,980  | tokens: 30 + 1 static  | uncovered samples: 16 at the oldest end of the window
+Loss: MSE
+Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 steps/epoch)
+  Epoch   1 | train=0.965221 | val=0.955472 | lr=1.00e-03
+  Epoch  10 | train=0.927838 | val=0.942309 | lr=1.00e-03
+  Epoch  20 | train=0.927655 | val=0.939409 | lr=1.00e-03
+  Epoch  30 | train=0.926856 | val=0.939692 | lr=1.00e-03
+  Epoch  40 | train=0.926603 | val=0.940423 | lr=1.00e-03
+  Epoch  50 | train=0.925272 | val=0.937177 | lr=1.00e-03
+  Epoch  60 | train=0.924779 | val=0.938616 | lr=1.00e-03
+  Epoch  70 | train=0.922546 | val=0.936336 | lr=5.00e-04
+  Epoch  80 | train=0.922748 | val=0.937401 | lr=5.00e-04
+  Epoch  90 | train=0.922277 | val=0.936654 | lr=5.00e-04
+  Epoch 100 | train=0.920849 | val=0.935930 | lr=2.50e-04
+  Epoch 110 | train=0.920785 | val=0.935936 | lr=2.50e-04
+  Epoch 120 | train=0.919468 | val=0.934828 | lr=1.25e-04
+  Epoch 130 | train=0.919566 | val=0.935728 | lr=1.25e-04
+  Epoch 140 | train=0.919160 | val=0.934955 | lr=6.25e-05
+  Epoch 150 | train=0.918403 | val=0.935207 | lr=6.25e-05
+  Epoch 160 | train=0.917635 | val=0.934337 | lr=3.13e-05
+  Early stopping at epoch 169
+
+Training time: 2224.2 s (37.1 min), 169 epochs, 13.16 s/epoch | best epoch 124: val loss 0.934052, val MSE 0.934052
+Evaluation: 3.6 s | peak GPU memory 382 MB | peak RAM 2.4 GB
+
+-- 8a_s2000_p128-64_mse_dm_stat8_r3 vs naive (same windows) --
+           val RMSE   naive   test RMSE   naive  test R2
+  h=  1     0.0364  0.0323      0.0360  0.0322   0.9936
+  h= 10     0.0572  0.0657      0.0569  0.0656   0.9840
+  h= 50     0.1366  0.1592      0.1358  0.1584   0.9090
+  h=100     0.1579  0.1995      0.1567  0.1981   0.8789
+  h=500     0.1641  0.2306      0.1632  0.2309   0.8684
+  test power ratio  total 0.016 | 2-10 Hz 0.020 | 10-50 Hz 0.001 | 50-500 Hz 0.012
+  test window std   pred 0.0317  true 0.1313  (ratio 0.241)
+  test RMSE over h=1..500: mean 0.1546 (naive 0.2092), max 0.1636 at h=294
+  shared-shape check: template share 0.000 (truth 0.000) | PC1 share 0.980 (truth 0.271)
+
+Run folder: C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\results\pca_series_2026-11\runs\8a_s2000_p128-64_mse_dm_stat8_r3

@@ -1,0 +1,43 @@
+
+======================================================================
+  PatchTST v2  8a_s2000_p128-64_mse_dm_stat8_seed44_r3
+======================================================================
+Device: cuda  (NVIDIA RTX A4000)  | GPU memory cap 85%  | CPU threads 24
+  Loaded 340 building-angle series (178 MB normalised)
+  Windows  train: 231880 (step 30)  val: 50320 (step 30)  test: 150280 (step 10)
+  mu_w=-0.0000  sigma_w=0.1627  | per-series train means removed (windward: -0.903 .. 0.818)
+Static token: 8 descriptors from results/pca_series_2026-11/static_pca_r3.csv
+  series_id channel OK on all 231880 train windows
+  series_id channel OK on all 50320 val windows
+  series_id channel OK on all 150280 test windows
+
+Parameters: 2,452,980  | tokens: 30 + 1 static  | uncovered samples: 16 at the oldest end of the window
+Loss: MSE
+Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 steps/epoch)
+  Epoch   1 | train=0.959288 | val=0.957924 | lr=1.00e-03
+  Epoch  10 | train=0.928178 | val=0.940162 | lr=1.00e-03
+  Epoch  20 | train=0.927960 | val=0.941273 | lr=1.00e-03
+  Epoch  30 | train=0.926973 | val=0.938875 | lr=1.00e-03
+Traceback (most recent call last):
+  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 965, in save
+    _save(
+  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 1266, in _save
+    zip_file.write_record(name, storage, num_bytes)
+RuntimeError: [enforce fail at inline_container.cc:862] . PytorchStreamWriter failed writing file data/45: file write failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py", line 843, in <module>
+    main()
+  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py", line 736, in main
+    tl, _, tt, bv = train_model(model, train_loader, val_loader, ckpt,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\train_utils.py", line 237, in train_model
+    torch.save({"state_dict": model.state_dict(),
+  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 964, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\verwalter\anaconda3\envs\ML_Cesar\Lib\site-packages\torch\serialization.py", line 798, in __exit__
+    self.file_like.write_end_of_file()
+RuntimeError: [enforce fail at inline_container.cc:659] . unexpected pos 1897792 vs 1897680

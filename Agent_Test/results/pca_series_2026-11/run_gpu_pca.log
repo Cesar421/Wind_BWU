@@ -1,0 +1,35 @@
+﻿[2026-11-26 20:01:33] ===== Experiment 8: PCA of the series as a static token (python: C:\Users\verwalter\anaconda3\envs\ML_Cesar\python.exe) =====
+[2026-11-26 20:01:33] train_patchtst_v2.py --tag 8a --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 20:38:51]   done in 37,3 min
+[2026-11-26 20:38:51] train_patchtst_v2.py --tag 8p --static-shuffle 0 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 21:04:35]   done in 25,7 min
+[2026-11-26 21:04:35] train_patchtst_v2.py --tag 8r --static results/pca_series_2026-11/static_raw_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 21:29:42]   done in 25,1 min
+[2026-11-26 21:29:42] train_patchtst_v2.py --tag 8b --exclude-ratios 1_1_4 3_1_3 --static results/pca_series_2026-11/static_pca_lbo.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 21:48:56]   done in 19,2 min
+[2026-11-26 21:48:56] train_patchtst_v2.py --tag 8a --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 22:19:46]   FAILED (exit code 1): see that run's train.log
+[2026-11-26 22:19:46] train_patchtst_v2.py --tag 8a --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 22:27:51]   FAILED (exit code 1): see that run's train.log
+[2026-11-26 22:27:51] ----- plan runs done; extra: placebo seeds 43 / 44 -----
+[2026-11-26 22:27:51] train_patchtst_v2.py --tag 8p --static-shuffle 0 --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 22:28:52]   FAILED (exit code 1): see that run's train.log
+[2026-11-26 22:28:52] train_patchtst_v2.py --tag 8p --static-shuffle 0 --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 22:29:13]   FAILED (exit code 1): see that run's train.log
+[2026-11-26 22:29:13] series_pca.py --stage compare
+[2026-11-26 22:29:16] FAILED runs:
+  --tag 8a --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+  --tag 8a --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+  --tag 8p --static-shuffle 0 --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+  --tag 8p --static-shuffle 0 --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11
+[2026-11-26 22:29:16] ALL DONE in 2,5 h. Results: results/pca_series_2026-11/comparison.csv, decision.json, rmse_vs_h.png
+[2026-11-30 14:26:30] ===== Experiment 8: PCA of the series as a static token (python: C:\Users\verwalter\anaconda3\envs\ML_Cesar\python.exe) =====
+[2026-11-30 14:26:30] train_patchtst_v2.py --tag 8a --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
+[2026-11-30 14:26:35]   done in 0,1 min
+[2026-11-30 14:26:35] train_patchtst_v2.py --tag 8p --static-shuffle 0 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
+[2026-11-30 14:26:38]   done in 0,1 min
+[2026-11-30 14:26:38] train_patchtst_v2.py --tag 8r --static results/pca_series_2026-11/static_raw_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
+[2026-11-30 14:26:42]   done in 0,1 min
+[2026-11-30 14:26:42] train_patchtst_v2.py --tag 8b --exclude-ratios 1_1_4 3_1_3 --static results/pca_series_2026-11/static_pca_lbo.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]
+[2026-11-30 14:26:45]   done in 0,0 min
+[2026-11-30 14:26:45] train_patchtst_v2.py --tag 8a --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 4,1 GB]

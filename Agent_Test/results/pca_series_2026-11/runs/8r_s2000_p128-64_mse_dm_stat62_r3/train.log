@@ -1,0 +1,48 @@
+
+======================================================================
+  PatchTST v2  8r_s2000_p128-64_mse_dm_stat62_r3
+======================================================================
+Device: cuda  (NVIDIA RTX A4000)  | GPU memory cap 85%  | CPU threads 24
+  Loaded 340 building-angle series (178 MB normalised)
+  Windows  train: 231880 (step 30)  val: 50320 (step 30)  test: 150280 (step 10)
+  mu_w=-0.0000  sigma_w=0.1627  | per-series train means removed (windward: -0.903 .. 0.818)
+Static token: 62 descriptors from results/pca_series_2026-11/static_raw_r3.csv
+  series_id channel OK on all 231880 train windows
+  series_id channel OK on all 50320 val windows
+  series_id channel OK on all 150280 test windows
+
+Parameters: 2,459,892  | tokens: 30 + 1 static  | uncovered samples: 16 at the oldest end of the window
+Loss: MSE
+Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 steps/epoch)
+  Epoch   1 | train=0.956760 | val=0.945605 | lr=1.00e-03
+  Epoch  10 | train=0.922858 | val=0.939119 | lr=1.00e-03
+  Epoch  20 | train=0.920892 | val=0.939332 | lr=1.00e-03
+  Epoch  30 | train=0.919160 | val=0.936071 | lr=1.00e-03
+  Epoch  40 | train=0.918832 | val=0.936480 | lr=1.00e-03
+  Epoch  50 | train=0.918192 | val=0.936813 | lr=1.00e-03
+  Epoch  60 | train=0.917823 | val=0.936992 | lr=1.00e-03
+  Epoch  70 | train=0.917527 | val=0.934740 | lr=1.00e-03
+  Epoch  80 | train=0.916816 | val=0.937692 | lr=1.00e-03
+  Epoch  90 | train=0.912242 | val=0.938373 | lr=5.00e-04
+  Epoch 100 | train=0.907563 | val=0.942144 | lr=2.50e-04
+  Epoch 110 | train=0.904283 | val=0.944320 | lr=2.50e-04
+  Early stopping at epoch 112
+
+Training time: 1495.2 s (24.9 min), 112 epochs, 13.35 s/epoch | best epoch 67: val loss 0.933889, val MSE 0.933889
+Evaluation: 3.8 s | peak GPU memory 382 MB | peak RAM 2.4 GB
+C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py:512: FutureWarning: The behavior of DataFrame concatenation with empty or all-NA entries is deprecated. In a future version, this will no longer exclude empty or all-NA columns when determining the result dtypes. To retain the old behavior, exclude the relevant entries before the concat operation.
+  new = pd.concat([old[old["run"] != info["run"]], new], ignore_index=True)
+
+-- 8r_s2000_p128-64_mse_dm_stat62_r3 vs naive (same windows) --
+           val RMSE   naive   test RMSE   naive  test R2
+  h=  1     0.0381  0.0323      0.0374  0.0322   0.9931
+  h= 10     0.0599  0.0657      0.0593  0.0656   0.9827
+  h= 50     0.1372  0.1592      0.1361  0.1584   0.9086
+  h=100     0.1578  0.1995      0.1564  0.1981   0.8793
+  h=500     0.1640  0.2306      0.1633  0.2309   0.8682
+  test power ratio  total 0.017 | 2-10 Hz 0.021 | 10-50 Hz 0.001 | 50-500 Hz 0.001
+  test window std   pred 0.0315  true 0.1313  (ratio 0.240)
+  test RMSE over h=1..500: mean 0.1547 (naive 0.2092), max 0.1637 at h=304
+  shared-shape check: template share 0.006 (truth 0.000) | PC1 share 0.975 (truth 0.271)
+
+Run folder: C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\results\pca_series_2026-11\runs\8r_s2000_p128-64_mse_dm_stat62_r3

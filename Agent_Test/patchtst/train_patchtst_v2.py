@@ -20,7 +20,13 @@ What changes versus train_patchtst.py:
     an input-independent template);
   - extra scores: RMSE averaged over h=1..H, template share (variance of the
     shape shared by all windows) and PC1 share of the forecast deviations;
-  - the naive persistence baseline is scored once per scope on the same windows.
+  - the naive persistence baseline is scored once per scope on the same windows;
+  - optional static per-series token (--static, experiment 8 of
+    Handoffs/2026-11-26_plan_GPU_PCA_series.md): a CSV of descriptors per global
+    series_id; the id rides in an extra input channel 4 and the model looks its
+    row up (--static-shuffle permutes the rows between series = placebo);
+  - --out-dir picks the results folder (results/<out-dir>/) and the checkpoint
+    folder (patchtst/checkpoints/<out-dir>/), default gpu_plan_2026-10.
 
 Same resource limits as train_patchtst.py (85% GPU memory, 4 CPU cores free).
 
@@ -29,16 +35,19 @@ Usage (from Agent_Test/)
     python patchtst/train_patchtst_v2.py --tag 1b --seq 1000 --patch-len 64 --patch-stride 32
     python patchtst/train_patchtst_v2.py --tag 2b --seq 1000 --patch-len 64 --patch-stride 32 --lam-psd 0.003 --lam-std 1
     python patchtst/train_patchtst_v2.py ... --smoke --max-epochs 1     # -> results/gpu_plan_2026-10/_smoke/
+    python patchtst/train_patchtst_v2.py --tag 8a --scope all --seq 2000 --patch-len 128 --patch-stride 64 \
+        --demean --static results/pca_series_2026-11/static_pca_r3.csv --out-dir pca_series_2026-11
 
-Outputs (one folder per run, named from the flags)
+Outputs (one folder per run, named from the flags; <out> = --out-dir)
 -------
-    results/gpu_plan_2026-10/metrics.csv           one row per run x split x h
-    results/gpu_plan_2026-10/runs/<run>/
+    results/<out>/metrics.csv           one row per run x split x h
+    results/<out>/runs/<run>/
         config.json  summary.json  train.log  history.csv  training_curves.png
         rmse_curve.npy (test, h=1..H)  power_ratio.csv  psd.npz
         series_meta.csv  forecast_examples.png
-        big/  preds.npy  trues.npy  series_id.npy  target_start.npy   (gitignored)
-    patchtst/checkpoints/gpu_plan_2026-10/<run>.pt
+        big/  preds.npy  trues.npy  series_id.npy  target_start.npy   (gitignored;
+              with --big-dir in <big-dir>/<out>/<run>/ instead, see config.json "big_dir")
+    patchtst/checkpoints/<out>/<run>.pt
 A run whose summary.json exists is skipped, so re-launching after a crash
 resumes; --force retrains it.
 """
@@ -91,9 +100,10 @@ from models.patchtst import PatchTST
 import matplotlib.pyplot as plt                 # Agg backend set by train_utils
 
 
-PLAN_DIR = AGENT / "results" / "gpu_plan_2026-10"
-CKPT_DIR = ROOT / "checkpoints" / "gpu_plan_2026-10"
+RESULTS_DIR = AGENT / "results"                 # + --out-dir
+CKPT_ROOT = ROOT / "checkpoints"                # + --out-dir
 SCOPE_TAG = {"round2": "r2", "all": "r3"}
+STATIC_META = ["series_id", "alpha", "ratio", "angle"]   # --static columns that are not descriptors
 
 FS = 1000.0
 EVAL_HS = [1, 10, 50, 100, 500]
@@ -112,14 +122,16 @@ LR, WEIGHT_DECAY = 1e-3, 1e-4
 METRIC_COLS = (
     ["run", "tag", "scope", "split", "h", "rmse", "mae", "r2"] + EV_KEYS
     + ["n_windows", "seq", "patch_len", "patch_stride", "align", "step", "test_step",
-       "lam_psd", "lam_std", "psd_bins", "statloss", "exclude_ratios", "demean", "seed",
+       "lam_psd", "lam_std", "psd_bins", "statloss", "exclude_ratios", "demean",
+       "static", "static_shuffle", "seed",
        "max_epochs", "patience", "lr_patience",
        "params", "epochs_run", "best_epoch", "best_val_loss", "best_val_mse",
        "train_time_s", "s_per_epoch", "peak_gpu_mem_mb", "peak_ram_gb", "timestamp"]
 )
 # empty for the naive rows -> nullable ints, so they are not written as 1000.0
-INT_COLS = ["seq", "patch_len", "patch_stride", "seed", "max_epochs", "patience", "lr_patience",
-            "params", "epochs_run", "best_epoch", "peak_gpu_mem_mb", "h_rmse_max"]
+INT_COLS = ["seq", "patch_len", "patch_stride", "static_shuffle", "seed", "max_epochs",
+            "patience", "lr_patience", "params", "epochs_run", "best_epoch", "peak_gpu_mem_mb",
+            "h_rmse_max"]
 
 
 def schedule_defaults(step: int):
@@ -149,6 +161,11 @@ def parse_args():
     p.add_argument("--demean", action="store_true",
                    help="remove from each series its own train-portion mean (in memory; "
                         "added back before scoring)")
+    p.add_argument("--static", default=None,
+                   help="CSV with series_id + per-series descriptors (every other column except "
+                        "alpha/ratio/angle): one static token per series (experiment 8)")
+    p.add_argument("--static-shuffle", type=int, default=None, metavar="SEED",
+                   help="placebo: permute the --static rows between series (never the identity)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--quantiles", type=float, nargs="+", default=None,
                    help="multi-quantile forecast trained with the pinball loss, e.g. "
@@ -161,11 +178,20 @@ def parse_args():
     p.add_argument("--batch", type=int, default=128)
     p.add_argument("--exclude-ratios", nargs="+", default=None,
                    help="leave-buildings-out: drop these ratios from train/val, test on them")
+    p.add_argument("--out-dir", default="gpu_plan_2026-10",
+                   help="results/<out-dir>/ and patchtst/checkpoints/<out-dir>/")
+    p.add_argument("--big-dir", default=None,
+                   help="write the big/ arrays (~0.6 GB per R3 run) to <big-dir>/<out-dir>/<run>/ "
+                        "instead of <run folder>/big/, e.g. on another drive")
     p.add_argument("--smoke", action="store_true",
-                   help="write to _smoke/ (gitignored) and never skip")
+                   help="write to <out-dir>/_smoke/ (gitignored) and never skip")
     p.add_argument("--force", action="store_true",
                    help="retrain even if the run already finished")
     a = p.parse_args()
+    if a.static_shuffle is not None and not a.static:
+        p.error("--static-shuffle needs --static")
+    a.n_static = (len([c for c in pd.read_csv(a.static, nrows=0).columns if c not in STATIC_META])
+                  if a.static else 0)
     max_ep, pat, lr_pat = schedule_defaults(a.step)
     a.max_epochs = a.max_epochs if a.max_epochs is not None else max_ep
     a.patience = a.patience if a.patience is not None else pat
@@ -190,6 +216,10 @@ def run_name(a) -> str:
             parts.append("legacystat")
     if a.demean:
         parts.append("dm")
+    if a.static:
+        parts.append(f"stat{a.n_static}")
+        if a.static_shuffle is not None:
+            parts.append("shuf" if a.static_shuffle == 0 else f"shuf{a.static_shuffle}")
     if a.seed != 42:
         parts.append(f"seed{a.seed}")
     if a.step != 30:
@@ -310,6 +340,61 @@ class LastValue(torch.nn.Module):
 
     def forward(self, x):
         return x[:, -1:, 0].expand(-1, self.horizon)
+
+
+# ─── Static per-series token (experiment 8) ──────────────────────────────────
+
+def load_static_table(path: str, shuffle_seed, needed_ids) -> tuple:
+    """
+    (n_ids, k) float32 table indexed by the global series_id, from a CSV with a
+    series_id column (every column except STATIC_META is a descriptor), plus the
+    placebo permutation: with shuffle_seed, series ids[i] gets the row of
+    ids[perm[i]] (never the identity). Rows of ids absent from the CSV stay 0.
+    """
+    df = pd.read_csv(path)
+    cols = [c for c in df.columns if c not in STATIC_META]
+    ids = df["series_id"].to_numpy()
+    missing = sorted(set(needed_ids) - set(ids))
+    if missing:
+        raise SystemExit(f"--static {path}: no row for series_id {missing[:10]}"
+                         f"{' ...' if len(missing) > 10 else ''}")
+    if df[cols].isna().any().any():
+        raise SystemExit(f"--static {path}: NaN descriptors")
+    table = np.zeros((int(ids.max()) + 1, len(cols)), dtype=np.float32)
+    table[ids] = df[cols].to_numpy(np.float32)
+    source = None
+    if shuffle_seed is not None:
+        rng = np.random.default_rng(shuffle_seed)
+        perm = rng.permutation(len(ids))
+        while (perm == np.arange(len(ids))).all():
+            perm = rng.permutation(len(ids))
+        source = ids[perm]
+        table[ids] = table[source].copy()
+    return table, cols, (None if source is None else dict(zip(ids.tolist(), source.tolist())))
+
+
+def append_id_channel(d: dict):
+    """Channel 4 = global series_id of each row (float32: exact up to 2^24); not normalised."""
+    sid = np.array([m[0] for m in d["series_meta"]], dtype=np.float32)
+    S, T, _ = d["series"].shape
+    d["series"] = np.concatenate(
+        [d["series"], np.broadcast_to(sid[:, None, None], (S, T, 1))], axis=2)
+
+
+@torch.no_grad()
+def check_window_ids(series: torch.Tensor, idx: np.ndarray, series_meta: list, seq: int,
+                     H: int, label: str):
+    """Every window of an unshuffled loader over idx carries, in channel 4, the
+    series_id of its row in series_meta (all time steps of the window)."""
+    sid = torch.tensor([m[0] for m in series_meta], dtype=torch.float32, device=series.device)
+    rows = torch.as_tensor(idx[:, 0], device=series.device)
+    n = 0
+    for xb, _ in WindowLoader(series, idx, seq, H, EVAL_BATCH * 4):
+        want = sid[rows[n: n + len(xb)]][:, None]
+        if not torch.equal(xb[..., 4], want.expand(-1, xb.shape[1])):
+            raise SystemExit(f"series_id channel check FAILED on the {label} windows")
+        n += len(xb)
+    print(f"  series_id channel OK on all {n} {label} windows")
 
 
 # ─── Evaluation (streaming, Cp units) ───────────────────────────────────────
@@ -509,16 +594,20 @@ def main():
     args = parse_args()
     H = args.horizon
     name = run_name(args)
-    out_root = PLAN_DIR / "_smoke" if args.smoke else PLAN_DIR
+    plan_dir, ckpt_dir = RESULTS_DIR / args.out_dir, CKPT_ROOT / args.out_dir
+    out_root = plan_dir / "_smoke" if args.smoke else plan_dir
     run_dir = out_root / "runs" / name
     metrics_csv = out_root / "metrics.csv"
-    ckpt = (CKPT_DIR / "_smoke" if args.smoke else CKPT_DIR) / f"{name}.pt"
+    ckpt = (ckpt_dir / "_smoke" if args.smoke else ckpt_dir) / f"{name}.pt"
 
     if (run_dir / "summary.json").exists() and not (args.force or args.smoke):
         print(f"[skip] {name}: already finished ({run_dir / 'summary.json'}); --force retrains it")
         return
 
-    (run_dir / "big").mkdir(parents=True, exist_ok=True)
+    big_dir = (Path(args.big_dir) / args.out_dir / ("_smoke" if args.smoke else "") / name
+               if args.big_dir else run_dir / "big")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    big_dir.mkdir(parents=True, exist_ok=True)
     tee_to(run_dir / "train.log")
     print(f"\n{'=' * 70}\n  PatchTST v2  {name}\n{'=' * 70}")
     print(f"Device: {DEVICE}  ({torch.cuda.get_device_name(0) if DEVICE.type == 'cuda' else 'cpu'})"
@@ -543,6 +632,20 @@ def main():
     test_off = (test_data["series_mean"][test_data["test_idx"][:, 0], 0]
                 if args.demean else None)
 
+    # ── Static token (experiment 8): the global series_id rides in channel 4 ──
+    static_table, static_cols, static_perm = None, [], None
+    if args.static:
+        needed = {m[0] for d in (data, test_data) for m in d["series_meta"]}
+        static_table, static_cols, static_perm = load_static_table(
+            args.static, args.static_shuffle, needed)
+        append_id_channel(data)
+        if test_data is not data:
+            append_id_channel(test_data)
+        print(f"Static token: {args.n_static} descriptors from {args.static}"
+              + (f"  | PLACEBO: rows permuted between series (seed {args.static_shuffle}, "
+                 f"{sum(k == v for k, v in static_perm.items())} fixed points)"
+                 if static_perm else ""))
+
     series = torch.from_numpy(data["series"]).to(DEVICE)
     test_series = (series if test_data is data
                    else torch.from_numpy(test_data["series"]).to(DEVICE))
@@ -553,6 +656,11 @@ def main():
     val_loader = WindowLoader(series, val_mixed, args.seq, H, args.batch * 2)
     val_eval = WindowLoader(series, data["val_idx"], args.seq, H, EVAL_BATCH)
     test_loader = WindowLoader(test_series, test_data["test_idx"], args.seq, H, EVAL_BATCH)
+    if args.static:
+        for s, d, split in ((series, data, "train"), (series, data, "val"),
+                            (test_series, test_data, "test")):
+            check_window_ids(s, d[f"{split}_idx"], d["series_meta"], args.seq, H,
+                             split + (" (held-out)" if split == "test" and d is not data else ""))
 
     config = {
         "run": name, **vars(args),
@@ -561,10 +669,13 @@ def main():
                       "test": len(test_data["test_idx"])},
         "mu": data["mu"].tolist(), "sigma": data["sigma"].tolist(),
         "model": dict(d_model=D_MODEL, n_heads=N_HEADS, d_ff=D_FF, n_layers=N_LAYERS,
-                      dropout=DROPOUT),
+                      dropout=DROPOUT, n_static=args.n_static),
+        "static_columns": static_cols,
+        "static_permutation": static_perm,           # placebo: series_id -> row it got
         "optim": dict(lr=LR, weight_decay=WEIGHT_DECAY, clip_grad_norm=1.0, seed=42,
                       lr_schedule=f"ReduceLROnPlateau(factor=0.5, patience={args.lr_patience})"),
         "checkpoint": str(ckpt.relative_to(AGENT)),
+        "big_dir": str(big_dir),
         "git": git_version(), "torch": torch.__version__,
         "device": torch.cuda.get_device_name(0) if DEVICE.type == "cuda" else "cpu",
         "started": datetime.now().isoformat(timespec="seconds"),
@@ -601,10 +712,12 @@ def main():
                      patch_len=args.patch_len, stride=args.patch_stride,
                      d_model=D_MODEL, n_heads=N_HEADS, d_ff=D_FF,
                      n_layers=N_LAYERS, dropout=DROPOUT,
-                     align_end=args.align == "end").to(DEVICE)
+                     align_end=args.align == "end",
+                     n_static=args.n_static, static_table=static_table).to(DEVICE)
     n_par = sum(p.numel() for p in model.parameters())
     gap = (args.seq - args.patch_len) % args.patch_stride
-    print(f"\nParameters: {n_par:,}  | tokens: {model.embed.n_patches}  | "
+    print(f"\nParameters: {n_par:,}  | tokens: {model.embed.n_patches}"
+          f"{' + 1 static' if args.n_static else ''}  | "
           f"uncovered samples: {gap} at the "
           f"{'oldest' if args.align == 'end' else 'MOST RECENT'} end of the window")
     use_stat = args.lam_psd > 0 or args.lam_std > 0
@@ -664,7 +777,9 @@ def main():
         "statloss": ("" if not use_stat
                      else "legacy" if args.legacy_statloss else "template-free"),
         "exclude_ratios": " ".join(args.exclude_ratios or []),
-        "demean": args.demean, "seed": args.seed,
+        "demean": args.demean,
+        "static": Path(args.static).name if args.static else "",
+        "static_shuffle": args.static_shuffle, "seed": args.seed,
         "max_epochs": args.max_epochs, "patience": args.patience,
         "lr_patience": args.lr_patience,
         "params": n_par, "epochs_run": len(tl), "best_epoch": best_epoch,
@@ -686,7 +801,7 @@ def main():
                  levels=np.array(qv_test["levels"]),
                  **{f"{s}_{k}": qe[k] for s, qe in (("val", qv_val), ("test", qv_test))
                     for k in ("coverage", "width", "pinball")})
-        np.save(run_dir / "big" / "quantiles.npy", qv_test["q"])
+        np.save(big_dir / "quantiles.npy", qv_test["q"])
 
     # ── Outputs ──
     pd.DataFrame({"epoch": np.arange(1, len(tl) + 1),
@@ -699,10 +814,10 @@ def main():
                   test_data["test_idx"], test_data["series_meta"], ev_test["preds"],
                   mu_w, sigma_w, args.seq, H,
                   level=test_data["series_mean"][:, 0] if args.demean else None)
-    np.save(run_dir / "big" / "preds.npy", ev_test["preds"])
-    np.save(run_dir / "big" / "trues.npy", ev_test["trues"])
-    np.save(run_dir / "big" / "series_id.npy", test_data["test_meta"]["series_id"].astype(np.int16))
-    np.save(run_dir / "big" / "target_start.npy",
+    np.save(big_dir / "preds.npy", ev_test["preds"])
+    np.save(big_dir / "trues.npy", ev_test["trues"])
+    np.save(big_dir / "series_id.npy", test_data["test_meta"]["series_id"].astype(np.int16))
+    np.save(big_dir / "target_start.npy",
             test_data["test_meta"]["target_start"].astype(np.int32))
     write_results(run_dir, info, ev_val, ev_test, metrics_csv)
 

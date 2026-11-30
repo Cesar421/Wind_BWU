@@ -29,6 +29,11 @@ Agent_Test/results/gpu_plan_2026-10/**/big/
 Agent_Test/results/gpu_plan_2026-10/_smoke/
 !Agent_Test/results/gpu_plan_2026-10/**/train.log
 !Agent_Test/results/gpu_plan_2026-10/**/run_gpu_*.log
+# Experiment 8 (PCA of the series, 2026-11): same rules
+Agent_Test/results/pca_series_2026-11/**/big/
+Agent_Test/results/pca_series_2026-11/_smoke/
+!Agent_Test/results/pca_series_2026-11/**/train.log
+!Agent_Test/results/pca_series_2026-11/**/run_gpu_*.log
 
 # Agent_Papers: derived PDF text dumps (re-extractable, copyright-safe)
 Agent_Papers/_extracted/

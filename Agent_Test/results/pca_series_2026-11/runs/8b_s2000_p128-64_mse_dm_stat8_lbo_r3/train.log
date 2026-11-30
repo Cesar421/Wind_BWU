@@ -1,0 +1,53 @@
+
+======================================================================
+  PatchTST v2  8b_s2000_p128-64_mse_dm_stat8_lbo_r3
+======================================================================
+Device: cuda  (NVIDIA RTX A4000)  | GPU memory cap 85%  | CPU threads 24
+  Loaded 276 building-angle series (145 MB normalised)
+  Windows  train: 188232 (step 30)  val: 40848 (step 30)  test: 121992 (step 10)
+  mu_w=0.0000  sigma_w=0.1641  | per-series train means removed (windward: -0.903 .. 0.818)
+Held-out test set: ratios ['1_1_4', '3_1_3'] (normalised with the train mu/sigma)
+  Loaded 64 building-angle series (34 MB normalised)
+  Windows  train: 43648 (step 30)  val: 9472 (step 30)  test: 28288 (step 10)
+  mu_w=0.0000  sigma_w=0.1641  (reused)  | per-series train means removed (windward: -0.803 .. 0.769)
+Static token: 8 descriptors from results/pca_series_2026-11/static_pca_lbo.csv
+  series_id channel OK on all 188232 train windows
+  series_id channel OK on all 40848 val windows
+  series_id channel OK on all 28288 test (held-out) windows
+
+Scoring naive persistence on the same val/test windows -> naive_r3_lbo
+
+Parameters: 2,452,980  | tokens: 30 + 1 static  | uncovered samples: 16 at the oldest end of the window
+Loss: MSE
+Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1471 steps/epoch)
+  Epoch   1 | train=0.968620 | val=0.965290 | lr=1.00e-03
+  Epoch  10 | train=0.924729 | val=0.944473 | lr=1.00e-03
+  Epoch  20 | train=0.923140 | val=0.944810 | lr=1.00e-03
+  Epoch  30 | train=0.922583 | val=0.943135 | lr=1.00e-03
+  Epoch  40 | train=0.919589 | val=0.940309 | lr=5.00e-04
+  Epoch  50 | train=0.919059 | val=0.939374 | lr=5.00e-04
+  Epoch  60 | train=0.916787 | val=0.940030 | lr=2.50e-04
+  Epoch  70 | train=0.916568 | val=0.940928 | lr=2.50e-04
+  Epoch  80 | train=0.914476 | val=0.939568 | lr=1.25e-04
+  Epoch  90 | train=0.914081 | val=0.939790 | lr=1.25e-04
+  Epoch 100 | train=0.912959 | val=0.938977 | lr=6.25e-05
+  Early stopping at epoch 106
+
+Training time: 1145.3 s (19.1 min), 106 epochs, 10.80 s/epoch | best epoch 61: val loss 0.938634, val MSE 0.938634
+Evaluation: 1.3 s | peak GPU memory 378 MB | peak RAM 1.4 GB
+C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\patchtst\train_patchtst_v2.py:512: FutureWarning: The behavior of DataFrame concatenation with empty or all-NA entries is deprecated. In a future version, this will no longer exclude empty or all-NA columns when determining the result dtypes. To retain the old behavior, exclude the relevant entries before the concat operation.
+  new = pd.concat([old[old["run"] != info["run"]], new], ignore_index=True)
+
+-- 8b_s2000_p128-64_mse_dm_stat8_lbo_r3 vs naive (same windows) --
+           val RMSE   naive   test RMSE   naive  test R2
+  h=  1     0.0393  0.0329      0.0339  0.0295   0.9937
+  h= 10     0.0602  0.0670      0.0518  0.0596   0.9852
+  h= 50     0.1387  0.1616      0.1290  0.1491   0.9082
+  h=100     0.1597  0.2023      0.1509  0.1898   0.8743
+  h=500     0.1657  0.2334      0.1560  0.2236   0.8635
+  test power ratio  total 0.019 | 2-10 Hz 0.022 | 10-50 Hz 0.001 | 50-500 Hz 0.003
+  test window std   pred 0.0312  true 0.1265  (ratio 0.246)
+  test RMSE over h=1..500: mean 0.1482 (naive 0.2000), max 0.1572 at h=269
+  shared-shape check: template share 0.003 (truth 0.000) | PC1 share 0.969 (truth 0.278)
+
+Run folder: C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\results\pca_series_2026-11\runs\8b_s2000_p128-64_mse_dm_stat8_lbo_r3

@@ -1,0 +1,25 @@
+
+======================================================================
+  PatchTST v2  8a_s2000_p128-64_mse_dm_stat8_seed43_r3
+======================================================================
+Device: cuda  (NVIDIA RTX A4000)  | GPU memory cap 85%  | CPU threads 24
+  Loaded 340 building-angle series (178 MB normalised)
+  Windows  train: 231880 (step 30)  val: 50320 (step 30)  test: 150280 (step 10)
+  mu_w=-0.0000  sigma_w=0.1627  | per-series train means removed (windward: -0.903 .. 0.818)
+Static token: 8 descriptors from results/pca_series_2026-11/static_pca_r3.csv
+  series_id channel OK on all 231880 train windows
+  series_id channel OK on all 50320 val windows
+  series_id channel OK on all 150280 test windows
+
+Parameters: 2,452,980  | tokens: 30 + 1 static  | uncovered samples: 16 at the oldest end of the window
+Loss: MSE
+Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 steps/epoch)
+  Epoch   1 | train=0.965032 | val=0.957595 | lr=1.00e-03
+  Epoch  10 | train=0.927112 | val=0.939571 | lr=1.00e-03
+  Epoch  20 | train=0.925869 | val=0.939614 | lr=1.00e-03
+  Epoch  30 | train=0.925455 | val=0.939122 | lr=1.00e-03
+  Epoch  40 | train=0.925904 | val=0.939604 | lr=1.00e-03
+  Epoch  50 | train=0.922921 | val=0.936945 | lr=5.00e-04
+  Epoch  60 | train=0.922125 | val=0.935917 | lr=5.00e-04
+  Epoch  70 | train=0.921447 | val=0.936425 | lr=5.00e-04
+  Epoch  80 | train=0.919443 | val=0.935802 | lr=2.50e-04

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "1_8a_val_le_0.1553": false,
+    "2_placebo_val_ge_0.1555": false,
+    "3_8b_test_le_6b_plus_0.0003": true
+  },
+  "values": {
+    "6a_val": 0.15558970096530453,
+    "8a_val": 0.1555256166176306,
+    "n_8a_seeds": 1,
+    "8p_val": 0.1553678650173329,
+    "n_8p_seeds": 1,
+    "8r_val": 0.1555919006208046,
+    "6b_test": 0.1481837186814891,
+    "8b_test": 0.1482150401218318
+  },
+  "complete": false,
+  "verdict": "pending (runs missing)"
+}

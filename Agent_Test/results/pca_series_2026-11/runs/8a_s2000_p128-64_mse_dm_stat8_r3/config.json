@@ -1,0 +1,82 @@
+{
+  "run": "8a_s2000_p128-64_mse_dm_stat8_r3",
+  "scope": "all",
+  "tag": "8a",
+  "seq": 2000,
+  "patch_len": 128,
+  "patch_stride": 64,
+  "align": "end",
+  "horizon": 500,
+  "step": 30,
+  "test_step": 10,
+  "lam_psd": 0.0,
+  "lam_std": 0.0,
+  "psd_bins": "octave",
+  "legacy_statloss": false,
+  "demean": true,
+  "static": "results/pca_series_2026-11/static_pca_r3.csv",
+  "static_shuffle": null,
+  "seed": 42,
+  "quantiles": null,
+  "max_epochs": 600,
+  "patience": 45,
+  "lr_patience": 15,
+  "batch": 128,
+  "exclude_ratios": null,
+  "out_dir": "pca_series_2026-11",
+  "smoke": false,
+  "force": false,
+  "n_static": 8,
+  "n_series_train": 340,
+  "n_series_test": 340,
+  "n_windows": {
+    "train": 231880,
+    "val": 50320,
+    "test": 150280
+  },
+  "mu": [
+    -8.195046724557287e-11,
+    1.276264649519021e-09,
+    -1.0045402287772731e-09,
+    6.654779505232966e-10
+  ],
+  "sigma": [
+    0.16269896924495697,
+    0.11721598356962204,
+    0.14410194754600525,
+    0.2113720029592514
+  ],
+  "model": {
+    "d_model": 128,
+    "n_heads": 4,
+    "d_ff": 256,
+    "n_layers": 3,
+    "dropout": 0.1,
+    "n_static": 8
+  },
+  "static_columns": [
+    "PC1",
+    "PC2",
+    "PC3",
+    "PC4",
+    "PC5",
+    "PC6",
+    "PC7",
+    "PC8"
+  ],
+  "static_permutation": null,
+  "optim": {
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "clip_grad_norm": 1.0,
+    "seed": 42,
+    "lr_schedule": "ReduceLROnPlateau(factor=0.5, patience=15)"
+  },
+  "checkpoint": "patchtst\\checkpoints\\pca_series_2026-11\\8a_s2000_p128-64_mse_dm_stat8_r3.pt",
+  "git": "ecf2adc-dirty",
+  "torch": "2.7.1+cu118",
+  "device": "NVIDIA RTX A4000",
+  "started": "2026-11-26T20:01:39",
+  "big_dir": "D:\\Wind_BWU_big\\pca_series_2026-11\\8a_s2000_p128-64_mse_dm_stat8_r3",
+  "big_dir_note": "moved from <run>/big/ on 2026-11-30 (C: full); files verified by MD5"
+}
