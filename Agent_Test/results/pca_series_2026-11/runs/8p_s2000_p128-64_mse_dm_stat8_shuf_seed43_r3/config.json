@@ -24,6 +24,7 @@
   "batch": 128,
   "exclude_ratios": null,
   "out_dir": "pca_series_2026-11",
+  "big_dir": "D:\\Wind_BWU_big\\pca_series_2026-11\\8p_s2000_p128-64_mse_dm_stat8_shuf_seed43_r3",
   "smoke": false,
   "force": false,
   "n_static": 8,
@@ -414,8 +415,8 @@
     "lr_schedule": "ReduceLROnPlateau(factor=0.5, patience=15)"
   },
   "checkpoint": "patchtst\\checkpoints\\pca_series_2026-11\\8p_s2000_p128-64_mse_dm_stat8_shuf_seed43_r3.pt",
-  "git": "ecf2adc-dirty",
+  "git": "7bd844b-dirty",
   "torch": "2.7.1+cu118",
   "device": "NVIDIA RTX A4000",
-  "started": "2026-11-26T22:27:56"
+  "started": "2026-11-30T16:02:30"
 }
