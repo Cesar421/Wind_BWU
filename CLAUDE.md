@@ -5,9 +5,10 @@ TPU BDH benchmark. Pipeline lives in `Agent_Test/`; thesis is a **separate repo*
 at `../Wind_ML_TimeSeries`.
 
 ## 👉 Continuing on a new machine? Read the latest file in `Handoffs/` first.
-**Pending (GPU machine):** [`Handoffs/2026-11-26_plan_GPU_PCA_series.md`](Handoffs/2026-11-26_plan_GPU_PCA_series.md)
-— PCA over the 340 series' train-portion descriptors, fed to 6a as a static token
-(experiment 8: 8a ×3 seeds, placebo 8p, raw 8r, LBO 8b, ~4 h).
+**Latest:** [`Handoffs/2026-11-30_resultados_PCA_series.md`](Handoffs/2026-11-30_resultados_PCA_series.md)
+— experiment 8 (PCA of the 340 series' train-portion descriptors as a static token
+for 6a) is **done: negative result, 6a stays**. Its plan
+(`Handoffs/2026-11-26_plan_GPU_PCA_series.md`) is completed.
 Background: [`Handoffs/2026-10-22_resultados_GPU.md`](Handoffs/2026-10-22_resultados_GPU.md)
 — results of the GPU plan (PatchTST look-back window + statistical loss): what was
 run, the numbers, deviations from the plan and next steps. The plan itself
@@ -18,7 +19,12 @@ run, the numbers, deviations from the plan and next steps. The plan itself
 - **Checkpoints (`*.pt`) are gitignored** — `git pull` does not bring them; nets
   must be retrained per machine. Data (`Data/Data_All_The_BDH_PostProcess`) is in git.
 - Always set `KMP_DUPLICATE_LIB_OK=TRUE`. Env needs torch (+CUDA on GPU), sklearn,
-  xgboost, scipy, pandas, matplotlib. (The README's `ML_Cesar` env does not exist.)
+  xgboost, scipy, pandas, matplotlib. The `ML_Cesar` env exists only on the GPU machine
+  (`C:\Users\verwalter\anaconda3\envs\ML_Cesar\python.exe`), not on the CPU machine.
+- **GPU machine: C: is nearly full (~5 GB free).** Each R3 run of `train_patchtst_v2.py`
+  writes ~0.6 GB of test predictions to `big/`; use `--big-dir D:\Wind_BWU_big` (D: has
+  1.5 TB) and `--out-dir <folder>` for a new experiment. A full C: made 4 runs of
+  experiment 8 fail on 2026-11-26.
 - Run training from `Agent_Test/`: `python train_all.py --scope all` (R3), or the
   per-model `python <model>/train_<model>.py --scope all`.
 - Corrected long-horizon evaluation: `evaluate_long_horizon.py` (multi-trajectory)
@@ -40,4 +46,11 @@ climatology, not only naive. Advisor's Gaussian AR(1) error layer (`bias_gaussia
 on 4a, CPU, no retraining; `Agent_Test/results/gpu_plan_2026-10/bias_ar1/README.md`):
 same spectral power as 2f with 10% lower RMSE and 36% lower CRPS, calibrated bands.
 Not yet applied to 6a.
-Next: thesis text (see the results handoff, section 5).
+Experiment 8 (2026-11-30, `Agent_Test/results/pca_series_2026-11/`, `series_pca.py`):
+PCA of 62 train-portion descriptors per series recovers the geometry (PC1 = wind angle,
+PC2 = building height, PC4 = plan B:D), but as a static token for 6a it does not help
+(val RMSE mean 0.15550 vs 0.15559 over 3 seeds; a shuffled-table placebo does as well).
+6a's error is 0.90–0.99 of climatology in every series, so the series' identity adds
+nothing the 2 s look-back does not already show.
+Next: Gaussian AR(1) layer on 6a; thesis text (PCA as pattern analysis + negative
+result). Optional experiment 9: POD of the raw pressure taps or a causal wavelet split.

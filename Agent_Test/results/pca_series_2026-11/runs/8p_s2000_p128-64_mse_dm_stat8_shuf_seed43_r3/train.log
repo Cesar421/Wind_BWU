@@ -17,3 +17,5 @@ Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 step
   Epoch   1 | train=0.964960 | val=0.955351 | lr=1.00e-03
   Epoch  10 | train=0.927882 | val=0.939911 | lr=1.00e-03
   Epoch  20 | train=0.927061 | val=0.942154 | lr=1.00e-03
+  Epoch  30 | train=0.927313 | val=0.940300 | lr=1.00e-03
+  Epoch  40 | train=0.924851 | val=0.938689 | lr=5.00e-04
