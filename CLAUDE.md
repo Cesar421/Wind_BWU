@@ -49,7 +49,7 @@ Not yet applied to 6a.
 Experiment 8 (2026-11-30, `Agent_Test/results/pca_series_2026-11/`, `series_pca.py`):
 PCA of 62 train-portion descriptors per series recovers the geometry (PC1 = wind angle,
 PC2 = building height, PC4 = plan B:D), but as a static token for 6a it does not help
-(val RMSE mean 0.15550 vs 0.15559 over 3 seeds; a shuffled-table placebo does as well).
+(val RMSE mean 0.15550 vs 0.15559 over 3 seeds; a shuffled-table placebo gets 0.15542).
 6a's error is 0.90–0.99 of climatology in every series, so the series' identity adds
 nothing the 2 s look-back does not already show.
 Next: Gaussian AR(1) layer on 6a; thesis text (PCA as pattern analysis + negative

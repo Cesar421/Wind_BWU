@@ -19,3 +19,34 @@ Schedule: max 600 epochs, early-stopping patience 45, LR patience 15  (1812 step
   Epoch  20 | train=0.927061 | val=0.942154 | lr=1.00e-03
   Epoch  30 | train=0.927313 | val=0.940300 | lr=1.00e-03
   Epoch  40 | train=0.924851 | val=0.938689 | lr=5.00e-04
+  Epoch  50 | train=0.924566 | val=0.938170 | lr=5.00e-04
+  Epoch  60 | train=0.923947 | val=0.937427 | lr=5.00e-04
+  Epoch  70 | train=0.923491 | val=0.936931 | lr=5.00e-04
+  Epoch  80 | train=0.921596 | val=0.935364 | lr=2.50e-04
+  Epoch  90 | train=0.921746 | val=0.935869 | lr=2.50e-04
+  Epoch 100 | train=0.921860 | val=0.935284 | lr=2.50e-04
+  Epoch 110 | train=0.920706 | val=0.934429 | lr=1.25e-04
+  Epoch 120 | train=0.920633 | val=0.934769 | lr=1.25e-04
+  Epoch 130 | train=0.920200 | val=0.934217 | lr=1.25e-04
+  Epoch 140 | train=0.919918 | val=0.934322 | lr=1.25e-04
+  Epoch 150 | train=0.918934 | val=0.933951 | lr=6.25e-05
+  Epoch 160 | train=0.919134 | val=0.933710 | lr=6.25e-05
+  Epoch 170 | train=0.918354 | val=0.934149 | lr=3.13e-05
+  Early stopping at epoch 176
+
+Training time: 2573.7 s (42.9 min), 176 epochs, 14.62 s/epoch | best epoch 131: val loss 0.933616, val MSE 0.933616
+Evaluation: 3.9 s | peak GPU memory 382 MB | peak RAM 2.4 GB
+
+-- 8p_s2000_p128-64_mse_dm_stat8_shuf_seed43_r3 vs naive (same windows) --
+           val RMSE   naive   test RMSE   naive  test R2
+  h=  1     0.0345  0.0323      0.0337  0.0322   0.9944
+  h= 10     0.0576  0.0657      0.0569  0.0656   0.9840
+  h= 50     0.1372  0.1592      0.1360  0.1584   0.9087
+  h=100     0.1578  0.1995      0.1565  0.1981   0.8793
+  h=500     0.1640  0.2306      0.1632  0.2309   0.8684
+  test power ratio  total 0.017 | 2-10 Hz 0.020 | 10-50 Hz 0.001 | 50-500 Hz 0.007
+  test window std   pred 0.0312  true 0.1313  (ratio 0.238)
+  test RMSE over h=1..500: mean 0.1545 (naive 0.2092), max 0.1634 at h=298
+  shared-shape check: template share 0.000 (truth 0.000) | PC1 share 0.978 (truth 0.271)
+
+Run folder: C:\Users\verwalter\Documents\GitHub\Wind_BWU\Agent_Test\results\pca_series_2026-11\runs\8p_s2000_p128-64_mse_dm_stat8_shuf_seed43_r3

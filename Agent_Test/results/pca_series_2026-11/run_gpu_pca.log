@@ -38,3 +38,8 @@
 [2026-11-30 16:02:24]   done in 61,7 min
 [2026-11-30 16:02:24] ----- plan runs done; extra: placebo seeds 43 / 44 -----
 [2026-11-30 16:02:24] train_patchtst_v2.py --tag 8p --static-shuffle 0 --seed 43 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 5,5 GB]
+[2026-11-30 16:45:31]   done in 43,1 min
+[2026-11-30 16:45:31] train_patchtst_v2.py --tag 8p --static-shuffle 0 --seed 44 --static results/pca_series_2026-11/static_pca_r3.csv --scope all --seq 2000 --patch-len 128 --patch-stride 64 --demean --out-dir pca_series_2026-11 --big-dir D:\Wind_BWU_big   [free on this drive: 5,2 GB]
+[2026-11-30 17:22:41]   done in 37,2 min
+[2026-11-30 17:22:41] series_pca.py --stage compare
+[2026-11-30 17:22:46] ALL DONE in 2,9 h. Results: results/pca_series_2026-11/comparison.csv, decision.json, rmse_vs_h.png

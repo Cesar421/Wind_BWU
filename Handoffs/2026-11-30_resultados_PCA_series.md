@@ -11,8 +11,13 @@
   edificio** (ρ = −0.79; energía entre 16 y 128 Hz) y **PC4 = planta B:D** (ρ = −0.80). La
   rugosidad α no tiene componente propia. k = 8 (el tope del plan) explica el 74.6% de la
   varianza.
-- **Como token de 6a no ayuda.** PENDIENTE_RESUMEN
-- **Decisión (§5 del plan): se queda 6a.** PENDIENTE_DECISION
+- **Como token de 6a no ayuda.** Val RMSE medio (h=1..500, 3 semillas): 8a 0.15550 frente a
+  0.15559 de 6a, una diferencia del tamaño de la dispersión entre semillas. El placebo, con la
+  tabla barajada entre series, da 0.15542: igual o mejor. Los 62 descriptores sin PCA (8r) dan
+  0.15559, y en edificios no vistos 8b empata con 6b (0.14822 frente a 0.14818).
+- **Decisión (§5 del plan): se queda 6a.** No se cumplen los criterios 1 (8a ≤ 0.1553) ni 2
+  (el placebo no debe bajar de 0.1555); sí el 3 (8b no empeora). La PCA queda en la tesis como
+  análisis de los patrones entre series, y el token como resultado negativo.
 - **Por qué no ayuda.** 6a ya predice casi igual de bien todas las series en relación con su
   propia variabilidad: su RMSE es entre 0.90 y 0.99 del de la climatología (mediana 0.95). Lo
   que cambia de una serie a otra es cuánto fluctúa, y eso el modelo ya lo ve en sus 2 s de
@@ -92,7 +97,39 @@ Arquitectura: el `series_id` viaja como canal 4 de la entrada; el modelo busca s
 tabla (buffer, va en el checkpoint), la proyecta a `d_model` con un embedding posicional propio y
 la antepone a los 30 tokens de patch. Parámetros: 2.45 M (6a: 2.39 M).
 
-PENDIENTE_TABLA
+R3 (test: 150 280 ventanas de las 340 series; val: 50 320 ventanas):
+
+| Modelo | Semillas | **Val RMSE medio** (por semilla) | Test h=1 | h=10 | h=100 | h=500 | Test medio | Peor que la climatología desde |
+|---|---|---|---|---|---|---|---|---|
+| 6a (sin token) | 3 | **0.15559** (0.15575 / 0.15553 / 0.15550) | 0.0330 | 0.0574 | 0.1567 | 0.1632 | 0.1546 | 229–253 ms |
+| 8a (token PCA, k=8) | 3 | **0.15550** (0.15553 / 0.15555 / 0.15542) | 0.0348 | 0.0567 | 0.1564 | 0.1632 | 0.1545 | 238–260 ms |
+| 8p (placebo, tabla barajada) | 3 | **0.15542** (0.15537 / 0.15550 / 0.15539) | 0.0339 | 0.0568 | 0.1563 | 0.1632 | 0.1544 | 254–288 ms |
+| 8r (62 descriptores, sin PCA) | 1 | 0.15559 | 0.0374 | 0.0593 | 0.1564 | 0.1633 | 0.1547 | 235 ms |
+| Climatología (media de train de la serie) | — | — | 0.1629 | 0.1629 | 0.1631 | 0.1630 | 0.1631 | — |
+
+Leave-buildings-out (test: 28 288 ventanas de las 64 series de `1_1_4` y `3_1_3`, no vistas):
+
+| Modelo | Val RMSE medio | Test h=1 | h=10 | h=100 | h=500 | Test medio |
+|---|---|---|---|---|---|---|
+| 6b | 0.15725 | 0.0322 | 0.0507 | 0.1511 | 0.1558 | **0.14818** |
+| 8b | 0.15731 | 0.0339 | 0.0518 | 0.1509 | 0.1560 | **0.14822** |
+| Climatología | — | 0.1582 | 0.1580 | 0.1577 | 0.1557 | 0.1570 |
+
+Criterios fijados antes de lanzar (`decision.json`):
+
+| # | Criterio | Valor | ¿Se cumple? |
+|---|---|---|---|
+| 1 | 8a ≤ 0.1553 en val (3 semillas) | 0.15550 | **No**: mejora 0.00009, hacían falta 0.0003 (la std entre semillas de 6a es 0.00011) |
+| 2 | El placebo no baja de 0.1555 | 0.15542 (3 semillas) | **No**: el placebo mejora igual o más que 8a |
+| 3 | 8b ≤ 6b + 0.0003 en test LBO | 0.14822 frente a 0.14818 | Sí |
+
+Cómo leerlo:
+- Cualquier token, con la ficha correcta o barajada, mueve el error en el mismo sentido: algo
+  peor a h=1 (+0.001 a +0.002), algo mejor entre 10 y 100 ms (−0.0003 a −0.0008) e igual a
+  h=500. Como el placebo lo hace igual, es un efecto de tener un token y parámetros más, no de
+  la información de la serie.
+- El punto desde el que el modelo es peor que la climatología se mueve de 229–253 a 238–288 ms,
+  pero ahí las curvas son casi planas y el cruce es ruidoso: no es una mejora.
 
 Figuras: `rmse_vs_h.png` (RMSE frente a h y diferencia 8a − 6a por horizonte),
 `forecast_examples_r3.png` y `forecast_examples_lbo.png` (ventanas con el error mediano y el
@@ -102,7 +139,9 @@ del percentil 90, con el mismo estilo que las de la capa AR(1)). En ellas los pr
 
 ## 4. Tiempos e incidencias
 
-- 15.5 s por época (6a: 12.6 s). Por corrida: PENDIENTE_TIEMPOS
+- 15.5 s por época (6a: 12.6 s). Por corrida (épocas): 8a 37.3 / 34.0 / 61.7 min (169 / 138 /
+  259), 8p 25.7 / 43.1 / 37.2 min (115 / 176 / 152), 8r 25.1 min (112), 8b 19.2 min (106).
+  Total de GPU: 4.7 h; la evaluación de cada corrida tarda unos 4 s.
 - **Disco C: lleno (noche del 2026-11-26).** Las 4 primeras corridas terminaron bien, pero cada
   una deja ~0.6 GB de predicciones en `big/` y el disco se quedó sin espacio. 8a semillas 43 y
   44 y 8p semillas 43 y 44 fallaron al guardar (`OSError: ... 0 written`) y no escribieron
