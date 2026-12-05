@@ -176,9 +176,10 @@ def main():
     ap.add_argument("--traj-per-series", type=int, default=2)
     ap.add_argument("--classical", action="store_true",
                     help="re-fit Ridge + XGBoost and include them (heavy load)")
-    ap.add_argument("--classical-step", type=int, default=30,
+    ap.add_argument("--classical-step", type=int, default=40,
                     help="window stride for the classical re-fit train set "
-                         "(larger = fewer windows = less RAM; default 30)")
+                         "(larger = fewer windows = less RAM; default 40, the "
+                         "stride of the stored table reported in the thesis)")
     ap.add_argument("--rf", action="store_true",
                     help="also re-fit RandomForest (~2 h on CPU)")
     args = ap.parse_args()
@@ -210,7 +211,7 @@ def main():
         from classical_utils import flatten
         # Coarser stride keeps the windowed train set small enough to fit in RAM
         # alongside the tree-builder's internal copy (avoids silent OOM kills on
-        # 16 GB machines). 776k windows @ step10 -> ~260k @ step30.
+        # 16 GB machines). 776k windows @ step10 -> ~194k @ step40 (default).
         print(f"  loading R3 train windows for classical re-fit "
               f"(step={args.classical_step}) ...")
         data = get_data("all", SEQ, args.classical_step, 1)
@@ -220,14 +221,17 @@ def main():
         gc.collect()
         print(f"  Xtr {Xtr.shape}  ({Xtr.nbytes/1e9:.2f} GB)")
 
-        import importlib
         from ridge.models.ridge import build as build_ridge
         classical = {"ridge": build_ridge()}
-        xgb_mod = importlib.import_module("xgboost")
-        classical["xgboost"] = xgb_mod.XGBRegressor(
-            n_estimators=500, max_depth=6, learning_rate=0.1, subsample=0.8,
-            colsample_bytree=0.8, tree_method="hist", max_bin=128,
-            random_state=42, n_jobs=-1)
+        # XGBoost with the campaign's own configuration (lr 0.05, subsample and
+        # colsample 0.9), as in Rounds 1-3 and in refit_xgboost_matched.py. The
+        # file is loaded by path because the local xgboost/ folder shares the
+        # package name.
+        spec = importlib.util.spec_from_file_location(
+            "campaign_xgboost_ts", ROOT / "xgboost" / "models" / "xgboost_ts.py")
+        xgb_ts = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(xgb_ts)
+        classical["xgboost"] = xgb_ts.build()
         if args.rf:
             from random_forest.models.random_forest import build as build_rf
             classical["random_forest"] = build_rf()

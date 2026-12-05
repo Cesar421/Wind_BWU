@@ -10,6 +10,10 @@ configuration than the one used for the Round 1-3 single-step benchmark:
     xgboost/models/xgboost_ts.py (campaign)  lr=0.05  subsample=0.9  colsample=0.9
     evaluate_long_horizon.py     (refit)     lr=0.10  subsample=0.8  colsample=0.8  max_bin=128
 
+(Fixed in December 2026: evaluate_long_horizon.py now also uses build() and a
+default --classical-step of 40, so a fresh --classical run uses the same
+configuration as this script.)
+
 The thesis states (Methodology, "Unified Experimental Protocol") that the
 optimiser/hyperparameters are immutable across models, and footnotes only the
 window-stride change -- so the long-horizon XGBoost row was not strictly
