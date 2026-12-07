@@ -38,3 +38,9 @@ Agent_Test/results/pca_series_2026-11/_smoke/
 # Agent_Papers: derived PDF text dumps (re-extractable, copyright-safe)
 Agent_Papers/_extracted/
 
+# Local working notes (kept on disk, not published)
+/CLAUDE.md
+/HANDOFF.md
+/CHANGELOG.md
+/DOCS.md
+
